@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lavender Boutique</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff9fc;color:#503b50;font-family:Arial,sans-serif}
+header{background:#ead6e9;text-align:center;padding:28px 12px}
+header h1{font:36px Georgia;color:#795575;margin:5px}
+nav{background:white;text-align:center;padding:15px;position:sticky;top:0}
+nav a{color:#795575;text-decoration:none;margin:0 12px}
+.hero{text-align:center;padding:65px 15px;background:linear-gradient(130deg,#f8e9f4,#eee3f7)}
+.hero h2{font:36px Georgia;color:#80577c}
+.container{max-width:1100px;margin:auto;padding:30px 18px}
+.section{text-align:center;font:30px Georgia;color:#80577c}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px}
+.card{background:white;border-radius:14px;overflow:hidden;box-shadow:0 4px 18px #754b7018}
+.card img{width:100%;height:310px;object-fit:contain;background:#fffafd}
+.info{padding:15px}
+.price{font-size:21px;font-weight:bold;color:#95658c}
+.description{color:#766b75;line-height:1.5}
+.order{display:block;background:#218b53;color:white;text-align:center;padding:13px;border-radius:8px;text-decoration:none;margin-top:12px}
+#status{text-align:center;padding:20px}
+footer{background:#ead6e9;text-align:center;padding:25px;margin-top:40px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🌸 LAVENDER BOUTIQUE</h1>
+<p>Elegance in Every Outfit</p>
+</header>
+
+<nav>
+<a href="#home">Home</a>
+<a href="#collection">Collections</a>
+<a href="#contact">Contact</a>
+<a href="/admin.html">Admin</a>
+</nav>
+
+<section class="hero" id="home">
+<h2>Find Your Perfect Style</h2>
+<p>Beautiful dresses, carefully selected for you.</p>
+<a href="#collection" style="color:#80577c">Explore Collection ↓</a>
+</section>
+
+<main class="container">
+<h2 class="section" id="collection">Our Latest Collection</h2>
+<div id="status">Loading dresses...</div>
+<div class="products" id="products"></div>
+</main>
+
+<section class="container" id="contact">
+<h2 class="section">Contact Us</h2>
+<p style="text-align:center">We would love to help you find your perfect outfit!</p>
+</section>
+
+<footer>
+<h3>🌸 LAVENDER BOUTIQUE</h3>
+<p>Thank you for shopping with us 💜</p>
+</footer>
+
+<script>
+const WHATSAPP_NUMBER = "91XXXXXXXXXX";
+
+function money(price){
+  return new Intl.NumberFormat("en-IN",{
+    style:"currency",
+    currency:"INR",
+    maximumFractionDigits:0
+  }).format(price);
+}
+
+async function loadProducts(){
+  const status=document.getElementById("status");
+  const container=document.getElementById("products");
+
+  try{
+    const response=await fetch("/api/products",{cache:"no-store"});
+    if(!response.ok)throw new Error("Unable to load products");
+
+    const data=await response.json();
+    container.replaceChildren();
+
+    if(!data.products || !data.products.length){
+      status.textContent="Our beautiful collection is coming soon! 🌸";
+      return;
+    }
+
+    status.textContent="";
+
+    data.products.forEach(p=>{
+      const card=document.createElement("article");
+      card.className="card";
+
+      const img=document.createElement("img");
+      img.src=p.image_url;
+      img.alt=p.name;
+      img.loading="lazy";
+
+      const info=document.createElement("div");
+      info.className="info";
+
+      const name=document.createElement("h3");
+      name.textContent=p.name;
+
+      const price=document.createElement("div");
+      price.className="price";
+      price.textContent=money(p.price);
+
+      const desc=document.createElement("p");
+      desc.className="description";
+      desc.textContent=p.description||"";
+
+      const order=document.createElement("a");
+      order.className="order";
+      order.textContent="Order on WhatsApp";
+      order.target="_blank";
+      order.rel="noopener noreferrer";
+
+      const message=
+        "Hello Lavender Boutique! I would like to order:\n"+
+        p.name+"\nPrice: "+money(p.price)+
+        "\nPlease share size and availability.";
+
+      order.href="https://wa.me/"+WHATSAPP_NUMBER+
+        "?text="+encodeURIComponent(message);
+
+      info.append(name,price,desc,order);
+      card.append(img,info);
+      container.append(card);
+    });
+
+  }catch(error){
+    console.error(error);
+    status.textContent="Unable to load dresses. Please try again later.";
+  }
+}
+
+loadProducts();
+</script>
+</body>
+</html>
